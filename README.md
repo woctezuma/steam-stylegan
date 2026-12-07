@@ -7,12 +7,12 @@ The goal of this [Google Colab](https://colab.research.google.com/) notebook is 
 ## Usage
 
 -   Acquire the data, e.g. as a snapshot called `128x128.zip` in [another of my repositories](https://github.com/woctezuma/download-steam-banners-data),
--   Follow the instructions to edit `train.py` in the [official StyleGAN Github repository](https://github.com/NVlabs/stylegan),
 -   Run [`StyleGAN.ipynb`][StyleGAN] to train a StyleGAN.
 [![Open In Colab][colab-badge]][StyleGAN]
--   To resume training from a checkpoint, you will have to edit `training/training_loop.py`.
+-   Adjust hyperparameters in the **Configuration** cell of the notebook (total kimg, learning rate, minibatch size, snapshot intervals),
+-   To resume training from a checkpoint, edit `training/training_loop.py` in the cloned repository. Checkpoints are automatically copied to Google Drive after each run for persistence across Colab sessions.
 
-NB: You might have to edit `metrics/frechet_inception_distance.py` to retrieve the network `inception_v3_features.pkl` locally if it cannot be downloaded from Google Colab.
+NB: Place `inception_v3_features.pkl` in your Google Drive root so that FID (Frechet Inception Distance) can be computed during training.
 
 ## Results
 
