@@ -4,15 +4,44 @@
 
 The goal of this [Google Colab](https://colab.research.google.com/) notebook is to capture the distribution of Steam banners and sample with a StyleGAN.
 
+## Legacy runtime
+
+This notebook preserves the original StyleGAN1 implementation and its checkpoints. The pinned source requires 64-bit Python 3.6, TensorFlow 1.10 or newer in the 1.x series, CUDA 9 or newer, and cuDNN 7.3.1 or newer.
+
+Current Colab runtimes use newer Python and TensorFlow versions and cannot run this TensorFlow 1.x workflow. Use a legacy Colab runtime if one is available. For local training, use the pinned StyleGAN source directly with the versions above; the notebook's Drive mounting and FID paths are Colab-specific. The notebook's preflight cell stops with an explicit error instead of attempting an incompatible installation.
+
 ## Usage
 
--   Acquire the data, e.g. as a snapshot called `128x128.zip` in [another of my repositories](https://github.com/woctezuma/download-steam-banners-data),
--   Run [`StyleGAN.ipynb`][StyleGAN] to train a StyleGAN.
-[![Open In Colab][colab-badge]][StyleGAN]
--   Adjust hyperparameters in the **Configuration** cell of the notebook (total kimg, learning rate, minibatch size, snapshot intervals),
--   To resume training from a checkpoint, edit `training/training_loop.py` in the cloned repository. Checkpoints are automatically copied to Google Drive after each run for persistence across Colab sessions.
+1. Acquire the data, either as preprocessed TFRecords or as raw images from a snapshot such as `128x128.zip` in [another of my repositories](https://github.com/woctezuma/download-steam-banners-data).
+2. Open [`StyleGAN.ipynb`][StyleGAN] in a compatible legacy Colab runtime. Mount Google Drive and run the preflight, folder, and pinned-source cells.
+3. Edit the **Training configuration** cell. The values are applied directly to the pinned training module before `train.main()` runs. `learning_rate` and `minibatch_size` apply at 128×128 resolution; other progressive-growing stages retain the pinned defaults.
+4. Place raw images in `My Drive/data/128x128`, or place existing TFRecords in `My Drive/datasets/stylegan`. The dataset cell reuses valid TFRecords and otherwise runs `dataset_tool.py`.
+5. Run the training cell. Results, logs, image snapshots, and network checkpoints are written directly to `My Drive/checkpoints/<run-id>` throughout training; no end-of-run copy is required.
+6. Run the generation cells to create an image grid in `My Drive/generated`. By default, the latest checkpoint is selected; set `generation_checkpoint` to use a specific `.pkl` file.
 
-NB: Place `inception_v3_features.pkl` in your Google Drive root so that FID (Frechet Inception Distance) can be computed during training.
+[![Open In Colab][colab-badge]][StyleGAN]
+
+### Resume training
+
+Set the following values in the configuration cell. `resume_run_id` accepts a run ID, run directory, or network `.pkl`; `resume_snapshot = None` selects the latest snapshot. Set `resume_kimg` to the checkpoint's progress in thousands of images and `total_kimg` to a larger value.
+
+```python
+resume_run_id = '/content/gdrive/My Drive/checkpoints/00009-sgan-steam-1gpu'
+resume_snapshot = None
+resume_kimg = 3524.0
+resume_time = 0.0
+total_kimg = 25000.0
+```
+
+Leave `resume_run_id = None` to start from scratch. Resume settings are passed to the training function directly; editing the cloned source is not necessary.
+
+### Smoke test
+
+Set `smoke_test = True` before running the training cell. This performs one generator/discriminator iteration at 128×128 resolution with minibatch size four, a one-image snapshot grid, and FID disabled. It creates a real `-smoke` run directory under `My Drive/checkpoints`. Set `smoke_test = False` for normal training.
+
+### FID
+
+FID (Frechet Inception Distance) is enabled by default. Place `inception_v3_features.pkl` in the Google Drive root, or set `compute_fid = False` to disable it. The smoke test always disables FID.
 
 ## Results
 
@@ -44,7 +73,7 @@ A grid of real Steam banners:
     -   [Steam-StyleGAN2](https://github.com/woctezuma/steam-stylegan2)
 -   StyleGAN:
     -   [StyleGAN1](https://github.com/NVlabs/stylegan)
--   DCGAN:    
+-   DCGAN:
     -   [Steam-DCGAN](https://github.com/woctezuma/google-colab)
 
 <!-- Definitions -->
